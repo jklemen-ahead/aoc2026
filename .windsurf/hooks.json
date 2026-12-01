@@ -1,0 +1,22 @@
+{
+  "hooks": {
+    "pre_read_code": [
+      {
+        "command": "ruby .claude/hooks/aoc-integrity.rb",
+        "show_output": true
+      }
+    ],
+    "pre_write_code": [
+      {
+        "command": "ruby .claude/hooks/aoc-integrity.rb",
+        "show_output": true
+      }
+    ],
+    "pre_run_command": [
+      {
+        "command": "ruby .claude/hooks/aoc-integrity.rb",
+        "show_output": true
+      }
+    ]
+  }
+}

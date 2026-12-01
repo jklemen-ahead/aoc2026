@@ -1,0 +1,1 @@
+File.open('input.txt', 'r', &:readlines).map(&:chomp).each_with_object({}) { |a,o| o[a] ||= 0; o[a] += 1 }.sort_by { |a| -a[1] }.slice(0,3).map { |k| k.first.to_i }.reduce(1, &:*)
