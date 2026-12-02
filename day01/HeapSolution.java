@@ -7,7 +7,9 @@ import java.util.PriorityQueue;
 import util.AOCInput;
 import util.AOCSolution;
 
-// O(nlogk)
+//        top3    topk      
+// time   O(n)    O(nlogk)
+// space  O(n)    O(n + k)
 public class HeapSolution implements AOCSolution {
   public static final int TOP_K = 3;
 

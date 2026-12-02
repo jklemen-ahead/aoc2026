@@ -5,6 +5,9 @@ import java.util.Map;
 import util.AOCInput;
 import util.AOCSolution;
 
+//        ROYGBV    alphabet of size k  
+// time   O(n)      O(n + k^2 + k)
+// space  O(1)      O(k^2)
 public class Solution implements AOCSolution {
   final static char[] ROYGBV = {'r', 'o', 'y', 'g', 'b', 'v'};
   final static Map<Character, Integer> INDEXES = Map.of(
