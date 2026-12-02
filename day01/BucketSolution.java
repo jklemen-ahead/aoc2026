@@ -2,6 +2,7 @@ package day01;
 
 import util.AOCInput;
 
+// O(n)
 public class BucketSolution extends HeapSolution {
   private int maxProduct;
   private int minProduct;
@@ -10,11 +11,16 @@ public class BucketSolution extends HeapSolution {
     super(input);
 
     int[] countsToItems = new int[4000];
-    for (int c = 0; c < countMap.length; c+=4) {
-      int index = countsToItems[4 * countMap[c]];
+    for (int c = 1; c < countsOfNum.length; c++) {
+      int count = countsOfNum[c];
+      if (count == 0) {
+        continue;
+      }
+
+      int index = countsToItems[4 * count];
       if (index < TOP_K) {
-        countsToItems[4 * countMap[c] + index + 1] = c;
-        countsToItems[4 * countMap[c]]++;
+        countsToItems[4 * count + index + 1] = c;
+        countsToItems[4 * count]++;
       }
     }
 
@@ -25,7 +31,7 @@ public class BucketSolution extends HeapSolution {
     int minCollected = 0;
 
     int bucketCount = countsToItems.length / 4;
-    for (int c = bucketCount - 1; c > -1; c--) {
+    for (int c = bucketCount - 1; c > 0; c--) {
       if (maxCollected == TOP_K && minCollected == TOP_K) {
         break;
       }

@@ -7,29 +7,30 @@ import java.util.PriorityQueue;
 import util.AOCInput;
 import util.AOCSolution;
 
+// O(nlogk)
 public class HeapSolution implements AOCSolution {
   public static final int TOP_K = 3;
 
   final List<Integer> intList;
-  final int[] countMap;
+  final int[] countsOfNum;
 
   public HeapSolution(AOCInput input) {
     this.intList = input.asListInt();
-    this.countMap = new int[1000];
+    this.countsOfNum = new int[1000];
     for (int num : intList) {
-      countMap[num]++;
+      countsOfNum[num]++;
     }
   }
 
   public String part1() {
     return topK(
-      Comparator.comparingInt((Integer num) -> countMap[num])
+      Comparator.comparingInt((Integer num) -> countsOfNum[num])
     );
   }
 
   public String part2() {
     return topK(
-      Comparator.comparingInt((Integer num) -> -countMap[num])
+      Comparator.comparingInt((Integer num) -> -countsOfNum[num])
     );
   }
 
@@ -37,11 +38,11 @@ public class HeapSolution implements AOCSolution {
     // We can efficiently find the top k items in a list with a min-heap (or max-heap)
     PriorityQueue<Integer> topKHeap = new PriorityQueue<>(heapComp);
 
-    for (int num = 0; num < countMap.length; num++) {
-      if (countMap[num] == 0) {
+    for (int num = 0; num < countsOfNum.length; num++) {
+      if (countsOfNum[num] == 0) {
         continue;
       }
-      
+
       Integer top = topKHeap.peek();
       if (top == null || heapComp.compare(num, top) > 0) {
         topKHeap.offer(num);
