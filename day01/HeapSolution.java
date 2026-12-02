@@ -7,18 +7,15 @@ import java.util.PriorityQueue;
 import util.AOCInput;
 import util.AOCSolution;
 
-public class Solution implements AOCSolution {
+public class HeapSolution implements AOCSolution {
   public static final int TOP_K = 3;
 
-  private final List<Integer> intList;
-  private final int[] countMap;
+  final List<Integer> intList;
+  final int[] countMap;
 
-  public Solution(AOCInput input) {
+  public HeapSolution(AOCInput input) {
     this.intList = input.asListInt();
-
-    // Precompute a frequency map of counts
-    // 57:6, 55:1, 76:4, etc
-    countMap = new int[1000];
+    this.countMap = new int[1000];
     for (int num : intList) {
       countMap[num]++;
     }
@@ -41,7 +38,14 @@ public class Solution implements AOCSolution {
     PriorityQueue<Integer> topKHeap = new PriorityQueue<>(heapComp);
 
     for (int num = 0; num < countMap.length; num++) {
-      topKHeap.offer(num);
+      if (countMap[num] == 0) {
+        continue;
+      }
+      
+      Integer top = topKHeap.peek();
+      if (top == null || heapComp.compare(num, top) > 0) {
+        topKHeap.offer(num);
+      }
 
       if (topKHeap.size() > TOP_K) {
         topKHeap.poll();

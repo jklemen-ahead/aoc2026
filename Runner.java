@@ -1,3 +1,6 @@
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 import util.AOCException;
@@ -6,6 +9,7 @@ import util.AOCSolution;
 import util.Benchmark;
 import util.RunnerOptions;
 import util.Solutions;
+import util.Solutions.Variant;
 
 class Runner {
   private static final int FAILURE_EXIT_CODE = 1;
@@ -28,17 +32,32 @@ class Runner {
 
     RunnerOptions options = RunnerOptions.parse(args);
     AOCInput input = new AOCInput(options.inputFile());
-    Supplier<AOCSolution> constructor = () -> Solutions.create(options.problemName(), input);
+    List<Variant> variants = Solutions.variants(options.problemName(), options.solutions());
 
     if (options.benchmark()) {
-      Benchmark.run(constructor);
+      Benchmark.run(constructors(variants, input));
     } else {
-      printResults(constructor.get());
+      printResults(variants, input);
     }
   }
 
-  private static void printResults(AOCSolution solution) {
-    System.out.println("Part 1: " + solution.part1());
-    System.out.println("Part 2: " + solution.part2());
+  private static Map<String, Supplier<AOCSolution>> constructors(List<Variant> variants, AOCInput input) {
+    Map<String, Supplier<AOCSolution>> constructors = new LinkedHashMap<>();
+    for (Variant variant : variants) {
+      constructors.put(variant.name(), () -> variant.create(input));
+    }
+    return constructors;
+  }
+
+  private static void printResults(List<Variant> variants, AOCInput input) {
+    boolean labeled = variants.size() > 1;
+    for (Variant variant : variants) {
+      AOCSolution solution = variant.create(input);
+      if (labeled) {
+        System.out.println(variant.name() + ":");
+      }
+      System.out.println("Part 1: " + solution.part1());
+      System.out.println("Part 2: " + solution.part2());
+    }
   }
 }

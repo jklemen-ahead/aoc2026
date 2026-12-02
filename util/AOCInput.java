@@ -17,6 +17,10 @@ public class AOCInput {
     return lines;
   }
 
+  public String asOneLineString() {
+    return lines.get(0);
+  }
+
   public List<Integer> asListInt() {
     return lines.stream()
       .map(this::parseInteger)

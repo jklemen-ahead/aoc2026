@@ -1,22 +1,55 @@
 package util;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-import day01.Solution;
+import day01.BucketSolution;
+import day01.HeapSolution;
+import day02.Solution;
 
 public final class Solutions {
-  private static final Map<String, Function<AOCInput, AOCSolution>> REGISTRY = Map.of(
-    "day01", Solution::new
+  public record Variant(String name, Function<AOCInput, AOCSolution> constructor) {
+    public AOCSolution create(AOCInput input) {
+      return constructor.apply(input);
+    }
+  }
+
+  private static final Map<String, List<Variant>> REGISTRY = Map.of(
+    "day01", List.of(
+      new Variant("heap", HeapSolution::new),
+      new Variant("bucket", BucketSolution::new)
+    ),
+    "day02", List.of(
+      new Variant("default", Solution::new)
+    )
   );
 
   private Solutions() {}
 
-  public static AOCSolution create(String name, AOCInput input) {
-    Function<AOCInput, AOCSolution> constructor = REGISTRY.get(name);
-    if (constructor == null) {
-      throw new IllegalArgumentException("No solution registered for: " + name);
+  public static List<Variant> variants(String day, List<String> requestedNames) {
+    List<Variant> registered = REGISTRY.get(day);
+    if (registered == null) {
+      throw new IllegalArgumentException("No solution registered for: " + day);
     }
-    return constructor.apply(input);
+    if (requestedNames.isEmpty()) {
+      return registered;
+    }
+    return requestedNames.stream()
+      .map(name -> find(day, registered, name))
+      .toList();
+  }
+
+  private static Variant find(String day, List<Variant> registered, String name) {
+    return registered.stream()
+      .filter(variant -> variant.name().equals(name))
+      .findFirst()
+      .orElseThrow(() -> new IllegalArgumentException(
+        "No solution named " + name + " for " + day + ". Available: " + names(registered)
+      ));
+  }
+
+  private static String names(List<Variant> variants) {
+    return String.join(", ", variants.stream().map(Variant::name).toList());
   }
 }
