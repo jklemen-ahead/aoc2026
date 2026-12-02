@@ -1,6 +1,5 @@
 package day02;
 
-import java.util.HashMap;
 import java.util.Map;
 
 import util.AOCInput;
@@ -35,6 +34,10 @@ public class Solution implements AOCSolution {
     }
   }
 
+  /*
+    In part 1, use our precomputed distance map over the list of steps
+    to get the total distance.
+  */
   public String part1() {
     long total = 0;
 
@@ -42,7 +45,9 @@ public class Solution implements AOCSolution {
     for (int c = 0; c < steps.length(); c++) {
       char nextStep = steps.charAt(c);
 
-      total += distanceMap[INDEXES.get(prevStep)][INDEXES.get(nextStep)];
+      int p = INDEXES.get(prevStep);
+      int n = INDEXES.get(nextStep);
+      total += distanceMap[p][n];
 
       prevStep = nextStep;
     }
@@ -50,6 +55,15 @@ public class Solution implements AOCSolution {
     return String.valueOf(total);
   }
 
+  /*
+    For part 2, we will always go furthest by stepping in roygbv order.
+    - Bucket sort by keeping counts of each letter.
+    - INDEXES ensures we traverse the sorted letters in the proper order.
+    - After counting, we can do math faster than traversing the list a 2nd time.
+      - For k copies of a letter, at most 1 will step from a different letter, with distance < 6.
+      - All remaining (k-1) steps between the same letter have distance 6.
+      - Iterate over the colors, performing this math
+  */
   public String part2() {
     int[] counts = new int[6];
     for (int c = 0; c < steps.length(); c++) {
@@ -68,12 +82,16 @@ public class Solution implements AOCSolution {
       char nextStep = ROYGBV[color];
       int stepCount = counts[color];
       
-      total += distanceMap[INDEXES.get(prevStep)][INDEXES.get(nextStep)];
+      int p = INDEXES.get(prevStep);
+      int n = INDEXES.get(nextStep);
+      total += distanceMap[p][n];
 
       stepCount--;
       prevStep = nextStep;
 
-      total += stepCount * distanceMap[INDEXES.get(prevStep)][INDEXES.get(nextStep)];
+      p = INDEXES.get(prevStep);
+      n = INDEXES.get(nextStep);
+      total += stepCount * distanceMap[p][n];
     }
 
     return String.valueOf(total);
