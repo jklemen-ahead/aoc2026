@@ -6,7 +6,6 @@ import java.util.function.Function;
 
 import day01.BucketSolution;
 import day01.HeapSolution;
-import day02.Solution;
 
 public final class Solutions {
   public record Variant(String name, Function<AOCInput, AOCSolution> constructor) {
@@ -21,7 +20,10 @@ public final class Solutions {
       new Variant("bucket", BucketSolution::new)
     ),
     "day02", List.of(
-      new Variant("default", Solution::new)
+      new Variant("default", day02.Solution::new)
+    ),
+    "day03", List.of(
+      new Variant("default", day03.Solution::new)
     )
   );
 

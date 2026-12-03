@@ -27,6 +27,18 @@ public class AOCInput {
       .collect(Collectors.toList());
   }
 
+  public char[][] asCharGrid() {
+    return lines.stream()
+      .map(String::toCharArray)
+      .toArray(char[][]::new);
+  }
+
+  public int[][] asIntGrid() {
+    return lines.stream()
+      .map(line -> line.chars().map(Character::getNumericValue).toArray())
+      .toArray(int[][]::new);
+  }
+
   private static List<String> readLines(Path filePath) {
     try {
       return List.copyOf(Files.readAllLines(filePath));
