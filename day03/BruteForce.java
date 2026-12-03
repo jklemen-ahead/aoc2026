@@ -1,21 +1,19 @@
 package day03;
 
-import java.util.Arrays;
-
-import util.AOCInput;
+import util.RunnerOptions;
 import util.AOCSolution;
 
-public class Solution implements AOCSolution {
-  public static final int TOP_K = 3;
-
+public class BruteForce implements AOCSolution {
   final char[][] grid;
   final int rows;
   final int cols;
+  final int debugLevel;
 
-  public Solution(AOCInput input) {
-    this.grid = input.asCharGrid();
+  public BruteForce(RunnerOptions options) {
+    this.grid = options.getAOCInput().asCharGrid();
     this.rows = this.grid.length;
     this.cols = this.grid[0].length;
+    this.debugLevel = options.debugLevel();
   }
 
   public String part1() {
@@ -60,12 +58,15 @@ public class Solution implements AOCSolution {
   public String part2() {
     int[] offsets = new int[4];
     int squareCount = 0;
+    int totalPossibleSquaresChecked = 0;
     for (int r1 = 0; r1 < rows; r1++) {
       for (int c1 = 0; c1 < cols; c1++) {
         int r2 = r1 + 1;
         int c2 = c1 + 1;
         while (r2 < rows && c2 < cols) {
           for (int i = 0; i < r2 - r1; i++) {
+            totalPossibleSquaresChecked++;
+
             if (isRotatedSquare(r1, c1, r2, c2, offsets)) {
               squareCount++;
             }
@@ -84,17 +85,21 @@ public class Solution implements AOCSolution {
       }
     }
 
+    if (debugLevel > 0) {
+      System.out.println("(brute) totalPossibleSquaresChecked: " + totalPossibleSquaresChecked);
+    }
+
     return String.valueOf(squareCount);
   }
 
-  private boolean isStrictSquare(int r1, int c1, int r2, int c2) {
+  boolean isStrictSquare(int r1, int c1, int r2, int c2) {
     return grid[r1][c1] == '#'
       && grid[r2][c2] == '#'
       && grid[r1][c2] == '#'
       && grid[r2][c1] == '#';
   }
-
-  private boolean isRotatedSquare(int r1, int c1, int r2, int c2, int[] offsets) {
+  
+  boolean isRotatedSquare(int r1, int c1, int r2, int c2, int[] offsets) {
     return grid[r1][c1 + offsets[0]] == '#'
       && grid[r1 + offsets[1]][c2] == '#'
       && grid[r2][c2 - offsets[2]] == '#'

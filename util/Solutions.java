@@ -8,8 +8,8 @@ import day01.BucketSolution;
 import day01.HeapSolution;
 
 public final class Solutions {
-  public record Variant(String name, Function<AOCInput, AOCSolution> constructor) {
-    public AOCSolution create(AOCInput input) {
+  public record Variant(String name, Function<RunnerOptions, AOCSolution> constructor) {
+    public AOCSolution create(RunnerOptions input) {
       return constructor.apply(input);
     }
   }
@@ -23,7 +23,8 @@ public final class Solutions {
       new Variant("default", day02.Solution::new)
     ),
     "day03", List.of(
-      new Variant("default", day03.Solution::new)
+      new Variant("brute", day03.BruteForce::new),
+      new Variant("pivot", day03.Pivot::new)
     )
   );
 

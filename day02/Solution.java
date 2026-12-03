@@ -2,7 +2,7 @@ package day02;
 
 import java.util.Map;
 
-import util.AOCInput;
+import util.RunnerOptions;
 import util.AOCSolution;
 
 //        ROYGBV    alphabet of size k  
@@ -17,8 +17,8 @@ public class Solution implements AOCSolution {
   final int[][] distanceMap;
   final String steps;
 
-  public Solution(AOCInput input) {
-    this.steps = input.asOneLineString();
+  public Solution(RunnerOptions options) {
+    this.steps = options.getAOCInput().asOneLineString();
     this.distanceMap = new int[6][6];
 
     for (int i = 0; i < ROYGBV.length; i++) {

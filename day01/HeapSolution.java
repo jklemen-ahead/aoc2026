@@ -4,8 +4,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.PriorityQueue;
 
-import util.AOCInput;
 import util.AOCSolution;
+import util.RunnerOptions;
 
 //        top3    topk      
 // time   O(n)    O(nlogk)
@@ -13,13 +13,11 @@ import util.AOCSolution;
 public class HeapSolution implements AOCSolution {
   public static final int TOP_K = 3;
 
-  final List<Integer> intList;
   final int[] countsOfNum;
 
-  public HeapSolution(AOCInput input) {
-    this.intList = input.asListInt();
+  public HeapSolution(RunnerOptions options) {
     this.countsOfNum = new int[1000];
-    for (int num : intList) {
+    for (int num : options.getAOCInput().asListInt()) {
       countsOfNum[num]++;
     }
   }

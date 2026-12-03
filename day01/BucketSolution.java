@@ -1,14 +1,14 @@
 package day01;
 
-import util.AOCInput;
+import util.RunnerOptions;
 
 // O(n)
 public class BucketSolution extends HeapSolution {
   private int maxProduct;
   private int minProduct;
 
-  public BucketSolution(AOCInput input) {
-    super(input);
+  public BucketSolution(RunnerOptions options) {
+    super(options);
 
     int[] countsToItems = new int[4000];
     for (int c = 1; c < countsOfNum.length; c++) {

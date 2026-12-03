@@ -25,34 +25,32 @@ class Runner {
   }
 
   private static void execute(String[] args) {
-    if (RunnerOptions.isHelpRequested(args)) {
+    RunnerOptions options = RunnerOptions.parse(args);
+    if (options.help()) {
       System.out.print(RunnerOptions.USAGE);
       return;
     }
-
-    RunnerOptions options = RunnerOptions.parse(args);
-    AOCInput input = new AOCInput(options.inputFile());
     List<Variant> variants = Solutions.variants(options.problemName(), options.solutions());
 
     if (options.benchmark()) {
-      Benchmark.run(constructors(variants, input));
+      Benchmark.run(constructors(variants, options));
     } else {
-      printResults(variants, input);
+      printResults(variants, options);
     }
   }
 
-  private static Map<String, Supplier<AOCSolution>> constructors(List<Variant> variants, AOCInput input) {
+  private static Map<String, Supplier<AOCSolution>> constructors(List<Variant> variants, RunnerOptions options) {
     Map<String, Supplier<AOCSolution>> constructors = new LinkedHashMap<>();
     for (Variant variant : variants) {
-      constructors.put(variant.name(), () -> variant.create(input));
+      constructors.put(variant.name(), () -> variant.create(options));
     }
     return constructors;
   }
 
-  private static void printResults(List<Variant> variants, AOCInput input) {
+  private static void printResults(List<Variant> variants, RunnerOptions options) {
     boolean labeled = variants.size() > 1;
     for (Variant variant : variants) {
-      AOCSolution solution = variant.create(input);
+      AOCSolution solution = variant.create(options);
       if (labeled) {
         System.out.println(variant.name() + ":");
       }
