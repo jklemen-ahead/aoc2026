@@ -23,8 +23,8 @@ public final class Solutions {
       new Variant("default", day02.Solution::new)
     ),
     "day03", List.of(
-      new Variant("brute", day03.BruteForce::new),
-      new Variant("pivot", day03.Pivot::new)
+      new Variant("pivot", day03.Pivot::new),
+      new Variant("brute", day03.BruteForce::new)
     )
   );
 

@@ -71,67 +71,66 @@ public class Pivot extends BruteForce {
   */
   public String part2() {
     int squareCount = 0;
-    int hitStopRotation = 0;
+    int whileLoops = 0;
     int totalPossibleSquaresChecked = 0;
-    for (int r = 0; r < rows - 1; r++) {
-      for (int c = 0; c < cols - 1; c++) {
-        if (grid[r][c] == '.') {
+
+    // Skip the last row and column, where it is impossible for
+    // squares to occur.
+    for (int row = 0; row < rows - 1; row++) {
+      for (int col = 0; col < cols - 1; col++) {
+        if (grid[row][col] == '.') {
           continue;
         }
 
-        boolean stopRotating = false;
+        // Initial scale is always 1
         int scale = 1;
-        // Default the rotation to what will fit inside the bounds
-        int rotation = Math.max(0, c + scale - cols + 1);
-        while (true) {
-          // Skip matrices larger than remaining rows
-          if ((r + scale) >= rows) {
-            break;
-          }
 
-          // Prevent over-rotating; scale & reset rotation;
-          if (stopRotating || rotation >= scale) {
-            scale++;
-            rotation = Math.max(0, c + scale - cols + 1);
-            stopRotating = false;
-            continue;
-          }
+        // Initial rotation is # of times we need to rotate until rotated square fits in bounds
+        int rotation = Math.max(0, col + scale - cols + 1);
+
+        // Maximum times we can rotate until bottom left goes out of bounds
+        int maxRotations = Math.min(scale - 1, col);
+        while (true) {
+          whileLoops++;
 
           boolean allTrees = true;
-          for (int j = JUMP_MATRIX.length - 1; j > -1; j--) {
-            int r1 = r + JUMP_MATRIX[j][0] * scale + TURN_MATRIX[j][0] * rotation;
-            int c1 = c + JUMP_MATRIX[j][1] * scale + TURN_MATRIX[j][1] * rotation;
+          for (int j = 0; j < JUMP_MATRIX.length; j++) {
+            int r1 = row + JUMP_MATRIX[j][0] * scale + TURN_MATRIX[j][0] * rotation;
+            int c1 = col + JUMP_MATRIX[j][1] * scale + TURN_MATRIX[j][1] * rotation;
             totalPossibleSquaresChecked++;
 
-            if (r1 < 0 || c1 < 0 || r1 >= rows || c1 >= cols) {
-              allTrees = false;
-
-              // All rotations past this point would also be oob
-              if (j == JUMP_MATRIX.length - 1) {
-                stopRotating = true;
-                hitStopRotation++;
-                break;
-              }
-
-              continue;
-            }
-
+            // Short-circuit iterating around the square as soon as we find a non-tree
             if (grid[r1][c1] == '.') {
               allTrees = false;
               break;
             }
           }
 
+          // If all jumps landed on trees, wouldn't you believe it, we found a square.
           if (allTrees) {
             squareCount++;
           }
 
           if (debugLevel > 1) {
-            System.out.println("*("+r+", "+c+") "+scale+" - "+rotation);
-            debugJumpMatrix(r, c, scale, rotation, stopRotating);
+            System.out.println("*("+row+", "+col+") "+scale+" - "+rotation+" - " + maxRotations);
+            debugJumpMatrix(row, col, scale, rotation);
           }
 
-          rotation++;
+          // If we haven't rotated all the way yet, keep going
+          if (++rotation <= maxRotations) {
+            continue;
+          }
+
+          // Otherwise, when we can't rotate anymore at this scale, scale up & reset rotation
+          scale++;
+          rotation = Math.max(0, col + scale - cols + 1);
+          maxRotations = Math.min(scale - 1, col);
+
+          // If our new scale exceeds the remaining unchecked height of the grid, all squares past
+          // that point will always be out of bounds no matter the rotation, so we are done checking.
+          if ((row + scale) >= rows) {
+            break;
+          }
         }
       }
     }
@@ -139,14 +138,14 @@ public class Pivot extends BruteForce {
     if (debugLevel >= 1) {
       System.out.println("==== pivot ====");
       System.out.println("total cells: " + rows*cols);
-      System.out.println("hitStopRotation: " + hitStopRotation);
+      System.out.println("totalWhileLoops: " + whileLoops);
       System.out.println("totalPossibleSquaresChecked: " + totalPossibleSquaresChecked);
     }
 
     return String.valueOf(squareCount);
   }
 
-  private void debugJumpMatrix(int r, int c, int scale, int rotation, boolean stopRotating) {
+  private void debugJumpMatrix(int r, int c, int scale, int rotation) {
     char[][] grid2 = new char[rows][cols];
     for (int r2 = 0; r2 < grid.length; r2++) {
       for (int c2 = 0; c2 < grid[r2].length; c2++) {
@@ -162,9 +161,7 @@ public class Pivot extends BruteForce {
         continue;
       }
 
-      if (stopRotating) {
-        grid2[jr][jc] = '!';
-      } else if (grid2[jr][jc] == '#') {
+      if (grid2[jr][jc] == '#') {
         grid2[jr][jc] = '@';
       } else {
         grid2[jr][jc] = 'X';
