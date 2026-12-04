@@ -55,6 +55,12 @@ public class Pivot extends BruteForce {
   offset    offset      offset    offset
   (4,0)     (3,1)       (2,2)     (1,3)
 
+  .....*.. -->  .....*..
+  ........      ........
+  ........      ...@...@
+  ........      ........
+  .....@..      .....@..
+
   Squares of size n: (n-1)
     - From starting point (r,c) "*", check all @ positions by "turning"
     - If a "turn" goes out of bounds, continue
@@ -65,28 +71,32 @@ public class Pivot extends BruteForce {
   */
   public String part2() {
     int squareCount = 0;
-    int shortCircuitedChecking = 0;
-    int shortCircuitedRotations = 0;
+    int hitStopRotation = 0;
     int totalPossibleSquaresChecked = 0;
-    for (int r = 0; r < rows; r++) {
-      for (int c = 0; c < cols; c++) {
+    for (int r = 0; r < rows - 1; r++) {
+      for (int c = 0; c < cols - 1; c++) {
         if (grid[r][c] == '.') {
-          shortCircuitedChecking++;
           continue;
         }
 
         boolean stopRotating = false;
         int scale = 1;
-        int rotation = 0;
+        // Default the rotation to what will fit inside the bounds
+        int rotation = Math.max(0, c + scale - cols + 1);
         while (true) {
-          if (stopRotating || rotation == scale) {
+          // Skip matrices larger than remaining rows
+          if ((r + scale) >= rows) {
+            break;
+          }
+
+          // Prevent over-rotating; scale & reset rotation;
+          if (stopRotating || rotation >= scale) {
             scale++;
-            rotation = 0;
+            rotation = Math.max(0, c + scale - cols + 1);
             stopRotating = false;
             continue;
           }
 
-          boolean allOob = true;
           boolean allTrees = true;
           for (int j = JUMP_MATRIX.length - 1; j > -1; j--) {
             int r1 = r + JUMP_MATRIX[j][0] * scale + TURN_MATRIX[j][0] * rotation;
@@ -99,13 +109,12 @@ public class Pivot extends BruteForce {
               // All rotations past this point would also be oob
               if (j == JUMP_MATRIX.length - 1) {
                 stopRotating = true;
-                shortCircuitedRotations++;
+                hitStopRotation++;
+                break;
               }
 
               continue;
             }
-
-            allOob = false;
 
             if (grid[r1][c1] == '.') {
               allTrees = false;
@@ -113,14 +122,13 @@ public class Pivot extends BruteForce {
             }
           }
 
-          if (allOob) {
-            break;
-          } else if (allTrees) {
+          if (allTrees) {
             squareCount++;
           }
 
           if (debugLevel > 1) {
-            debugJumpMatrix(r, c, scale, rotation);
+            System.out.println("*("+r+", "+c+") "+scale+" - "+rotation);
+            debugJumpMatrix(r, c, scale, rotation, stopRotating);
           }
 
           rotation++;
@@ -128,18 +136,17 @@ public class Pivot extends BruteForce {
       }
     }
 
-    if (debugLevel == 1) {
+    if (debugLevel >= 1) {
       System.out.println("==== pivot ====");
       System.out.println("total cells: " + rows*cols);
+      System.out.println("hitStopRotation: " + hitStopRotation);
       System.out.println("totalPossibleSquaresChecked: " + totalPossibleSquaresChecked);
-      System.out.println("shortCircuitedRotations: " + shortCircuitedRotations);
-      System.out.println("shortCircuitedChecking: " + shortCircuitedChecking);
     }
 
     return String.valueOf(squareCount);
   }
 
-  private void debugJumpMatrix(int r, int c, int scale, int rotation) {
+  private void debugJumpMatrix(int r, int c, int scale, int rotation, boolean stopRotating) {
     char[][] grid2 = new char[rows][cols];
     for (int r2 = 0; r2 < grid.length; r2++) {
       for (int c2 = 0; c2 < grid[r2].length; c2++) {
@@ -147,6 +154,7 @@ public class Pivot extends BruteForce {
       }
     }
 
+    grid2[r][c] = '*';
     for (int j = 0; j < JUMP_MATRIX.length; j++) {
       int jr = r + JUMP_MATRIX[j][0] * scale + TURN_MATRIX[j][0] * rotation;
       int jc = c + JUMP_MATRIX[j][1] * scale + TURN_MATRIX[j][1] * rotation;
@@ -154,7 +162,9 @@ public class Pivot extends BruteForce {
         continue;
       }
 
-      if (grid2[jr][jc] == '#') {
+      if (stopRotating) {
+        grid2[jr][jc] = '!';
+      } else if (grid2[jr][jc] == '#') {
         grid2[jr][jc] = '@';
       } else {
         grid2[jr][jc] = 'X';
