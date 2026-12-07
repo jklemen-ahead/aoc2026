@@ -2,8 +2,8 @@ package day02;
 
 import java.util.Map;
 
-import util.RunnerOptions;
 import util.AOCSolution;
+import util.RunnerOptions;
 
 //        ROYGBV    alphabet of size k  
 // time   O(n)      O(n + k^2 + k)
@@ -18,7 +18,7 @@ public class Solution implements AOCSolution {
   final String steps;
 
   public Solution(RunnerOptions options) {
-    this.steps = options.getAOCInput().asOneLineString();
+    this.steps = options.getAOCInput().asFirstLineString();
     this.distanceMap = new int[6][6];
 
     for (int i = 0; i < ROYGBV.length; i++) {

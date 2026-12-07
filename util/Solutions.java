@@ -25,6 +25,16 @@ public final class Solutions {
     "day03", List.of(
       new Variant("pivot", day03.Pivot::new),
       new Variant("brute", day03.BruteForce::new)
+    ),
+    "day04", List.of(
+      new Variant("part1", day04.Part1::new),
+      new Variant("part2", day04.Part2::new)
+    ),
+    "day05", List.of(
+      new Variant("default", day05.Solution::new)
+    ),
+    "day06", List.of(
+      new Variant("default", day06.Solution::new)
     )
   );
 

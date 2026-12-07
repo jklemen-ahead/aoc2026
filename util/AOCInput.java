@@ -17,7 +17,7 @@ public class AOCInput {
     return lines;
   }
 
-  public String asOneLineString() {
+  public String asFirstLineString() {
     return lines.get(0);
   }
 
@@ -31,6 +31,10 @@ public class AOCInput {
     return lines.stream()
       .map(String::toCharArray)
       .toArray(char[][]::new);
+  }
+
+  public char[] asCharArray() {
+    return String.join("", lines).toCharArray();
   }
 
   public int[][] asIntGrid() {

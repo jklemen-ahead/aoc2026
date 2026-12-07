@@ -1,7 +1,7 @@
 package day03;
 
-import util.RunnerOptions;
 import util.AOCSolution;
+import util.RunnerOptions;
 
 public class BruteForce implements AOCSolution {
   final char[][] grid;
